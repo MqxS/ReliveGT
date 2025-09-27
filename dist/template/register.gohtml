@@ -1,0 +1,76 @@
+{{define "registration"}}
+    <!doctype html>
+    <html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Register</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+    </head>
+    <body class="min-h-screen flex items-center justify-center bg-gradient-to-b from-[#1a0520] via-[#311033] to-[#3b0f3b] text-gray-200">
+
+    <div class="w-full max-w-md p-8 rounded-2xl shadow-xl bg-black/30 backdrop-blur-md border border-black/20">
+        <h1 class="text-2xl font-semibold text-center mb-6">Create Account</h1>
+
+        <!-- no action, JS handles submit -->
+        <form id="registerForm" class="space-y-5">
+            <div>
+                <label for="email" class="block text-sm mb-1">Email</label>
+                <input id="email" name="email" type="email" required
+                       class="w-full px-4 py-2 rounded-lg bg-[#2f1a36] border border-black/40 text-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-400" />
+            </div>
+
+            <div>
+                <label for="password" class="block text-sm mb-1">Password</label>
+                <input id="password" name="password" type="password" required
+                       class="w-full px-4 py-2 rounded-lg bg-[#2f1a36] border border-black/40 text-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-400" />
+            </div>
+
+            <div>
+                <label for="confirm" class="block text-sm mb-1">Confirm Password</label>
+                <input id="confirm" name="confirm" type="password" required
+                       class="w-full px-4 py-2 rounded-lg bg-[#2f1a36] border border-black/40 text-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-400" />
+            </div>
+
+            <button type="submit"
+                    class="w-full py-2 bg-purple-700 hover:bg-purple-800 rounded-lg shadow-md font-medium transition">
+                Register
+            </button>
+        </form>
+
+        <div id="errorMessage" class="text-red-400 mt-4 text-sm text-center hidden"></div>
+
+        <!-- extra links -->
+        <div class="mt-6 text-sm text-gray-400 text-center">
+            Already have an account?
+            <a href="/login" class="hover:text-purple-300">Login</a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("registerForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+            const confirm = document.getElementById("confirm").value;
+
+            const res = await fetch("/api/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password, confirm }),
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                window.location.href = "/";
+            } else {
+                document.getElementById("errorMessage").textContent = data.message || "Registration failed";
+                document.getElementById("errorMessage").classList.remove("hidden");
+            }
+        });
+    </script>
+
+    </body>
+    </html>
+{{end}}

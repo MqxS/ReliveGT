@@ -1,0 +1,133 @@
+{{define "home"}}
+    <!doctype html>
+    <html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Events</title>
+
+        <!-- Tailwind Play CDN -->
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            'deep-1': '#0f0620',
+                            'deep-2': '#3b0f3b',
+                        },
+                    }
+                }
+            }
+        </script>
+    </head>
+    <body class="min-h-screen bg-gradient-to-b from-[#1a0520] via-[#311033] to-[#3b0f3b] text-gray-200 antialiased">
+
+    <div class="max-w-3xl mx-auto py-16 px-6">
+        <!-- header -->
+        <div class="flex items-center justify-between mb-6">
+            <h1 class="text-2xl font-semibold bg-black/30 px-6 py-4 rounded-2xl shadow-lg">Events</h1>
+
+            <div class="flex items-center gap-4">
+                <div class="bg-black/30 px-4 py-3 rounded-2xl shadow-lg text-sm">
+                    Sort by Date
+                    <svg class="inline w-4 h-4 ml-1 -mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </div>
+
+                <!-- logout button -->
+                <button id="logout-btn" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg shadow-md text-sm">
+                    Logout
+                </button>
+            </div>
+        </div>
+
+        <!-- Add new event button -->
+        <div class="mb-6">
+            <button class="inline-flex items-center gap-2 bg-[#2f1a36] hover:bg-[#3f2149] px-5 py-3 rounded-full shadow-md text-white">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                Add New Event
+            </button>
+        </div>
+
+        <!-- event cards -->
+        <div class="space-y-6">
+            {{range .Events}}
+                <article class="bg-black/25 backdrop-blur-md rounded-xl p-6 shadow-lg border border-black/30">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h2 class="text-lg font-semibold">{{.Kind}}: {{.Title}}</h2>
+                            <p class="mt-4 text-gray-300 leading-relaxed">{{.Description}}</p>
+                        </div>
+
+                        <div class="ml-4 flex flex-col items-end gap-2">
+                            <!-- edit / delete / open icons -->
+                            <div class="flex gap-3">
+                                <!-- edit -->
+                                <button title="edit" class="p-1 hover:text-purple-300">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 20h9" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/>
+                                    </svg>
+                                </button>
+                                <!-- delete -->
+                                <button title="delete" class="p-1 hover:text-red-400">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3" />
+                                    </svg>
+                                </button>
+                                <!-- open -->
+                                <button title="open" class="p-1 hover:text-gray-200">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{if .Actions}}
+                        <div class="mt-5">
+                            <h3 class="text-sm text-purple-300 font-medium">Actions</h3>
+                            <ul class="list-inside list-disc mt-2 text-gray-300">
+                                {{range .Actions}}<li class="mt-1">{{.}}</li>{{end}}
+                            </ul>
+                        </div>
+                    {{end}}
+
+                    <div class="mt-6 border-t border-black/20 pt-4 flex items-center justify-between">
+                        <div class="flex items-center gap-3 text-sm text-gray-300">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3M3 11h18M5 21h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v11a2 2 0 002 2z"/>
+                            </svg>
+                            <span>{{.Date}}</span>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            {{range $i, $tag := .Tags}}
+                                <span class="px-3 py-1 rounded-full text-xs bg-[#3b1a3b]/50 border border-black/20">{{ $tag }}</span>
+                            {{end}}
+                        </div>
+                    </div>
+                </article>
+            {{end}}
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("logout-btn").addEventListener("click", async () => {
+            const res = await fetch("/api/logout", { method: "POST" });
+            if (res.ok) {
+                window.location.href = "/login";
+            } else {
+                alert("Failed to logout");
+            }
+        });
+    </script>
+
+    </body>
+    </html>
+{{end}}
