@@ -8,11 +8,7 @@ import (
 )
 
 func Register(w http.ResponseWriter, r *http.Request) {
-	t, err := template.ParseFiles(
-		"./dist/template/global/head.gohtml",
-		"./dist/template/global/scripts.gohtml",
-		"./dist/template/register.gohtml",
-	)
+	t, err := template.ParseFiles("./dist/template/register.gohtml")
 	if err != nil {
 		panic(err)
 	}

@@ -36,10 +36,12 @@ func main() {
 	apiRoute := router.PathPrefix("/api").Subrouter()
 	apiRoute.HandleFunc("/login", api.Login).Methods("POST")
 	apiRoute.HandleFunc("/register", api.Register).Methods("POST")
+	apiRoute.HandleFunc("/device-upload/{id}", api.DeviceUpload).Methods("POST")
+	apiRoute.HandleFunc("/add-event/{id}", api.AddEvent)
 
 	authenticatedAPIRoute := apiRoute.NewRoute().Subrouter()
 	authenticatedAPIRoute.Use(middleware.Authenticated)
-	authenticatedAPIRoute.HandleFunc("/add-event", api.AddEvent).Methods("POST")
+	authenticatedAPIRoute.HandleFunc("/add-task", api.AddTask).Methods("POST")
 	authenticatedAPIRoute.HandleFunc("/update-event/{id}", api.UpdateEvent).Methods("POST")
 	authenticatedAPIRoute.HandleFunc("/remove-event/{id}", api.RemoveEvent).Methods("DELETE")
 	authenticatedAPIRoute.HandleFunc("/logout", api.Logout)
@@ -47,7 +49,8 @@ func main() {
 	router.PathPrefix("/").Handler(http.FileServer(http.Dir("./dist/static/")))
 
 	log.Info().Msg("Starting webserver on port 8080...")
-	if err := http.ListenAndServe(fmt.Sprintf(":%v", "8080"), router); err != nil {
+	err := http.ListenAndServe(fmt.Sprintf(":%v", "8080"), router)
+	if err != nil {
 		log.Error().Err(err).Msg("Failed to start webserver.")
 	}
 }

@@ -32,7 +32,7 @@ func getNextEventID() bson.ObjectID {
 }
 
 func AddEvent(event structs.Event) error {
-	if event.Title == "" || event.Summary == "" {
+	if event.Title == "" {
 		return errors.New("missing fields")
 	}
 
@@ -69,7 +69,7 @@ func GetEvents() ([]structs.Event, error) {
 }
 
 func UpdateEvent(event structs.Event) error {
-	if event.Title == "" || event.Summary == "" {
+	if event.Title == "" {
 		return errors.New("missing fields")
 	}
 

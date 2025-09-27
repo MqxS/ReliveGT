@@ -8,11 +8,7 @@ import (
 )
 
 func Login(w http.ResponseWriter, r *http.Request) {
-	t, err := template.ParseFiles(
-		"./dist/template/global/head.gohtml",
-		"./dist/template/global/scripts.gohtml",
-		"./dist/template/login.gohtml",
-	)
+	t, err := template.ParseFiles("./dist/template/login.gohtml")
 	if err != nil {
 		panic(err)
 	}

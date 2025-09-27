@@ -14,9 +14,9 @@ var Store = sessions.NewCookieStore([]byte("super-secret-key")) // replace with 
 func init() {
 	Store.Options = &sessions.Options{
 		Path:     "/",
-		MaxAge:   86400 * 1, // 7 days
+		MaxAge:   86400 * 1, // 1 days
 		HttpOnly: true,
-		Secure:   true, //TODO: set true in production (HTTPS only)
+		Secure:   false, //TODO: set true in production (HTTPS only)
 	}
 }
 

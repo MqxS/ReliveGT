@@ -8,12 +8,8 @@ import (
 	"strings"
 )
 
-func Home(w http.ResponseWriter, r *http.Request) {
-	t, err := template.ParseFiles(
-		"./dist/template/global/head.gohtml",
-		"./dist/template/global/scripts.gohtml",
-		"./dist/template/home.gohtml",
-	)
+func Home(w http.ResponseWriter, _ *http.Request) {
+	t, err := template.ParseFiles("./dist/template/home.gohtml")
 	if err != nil {
 		panic(err)
 	}
@@ -26,6 +22,7 @@ func Home(w http.ResponseWriter, r *http.Request) {
 
 	for i := range events {
 		events[i].JoinedTags = strings.Join(events[i].Tags, ",")
+		events[i].JoinedSummary = strings.Join(events[i].Summary, ",")
 	}
 
 	err = t.ExecuteTemplate(w, "home", struct {

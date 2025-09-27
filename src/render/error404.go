@@ -6,10 +6,7 @@ import (
 )
 
 func Error404(w http.ResponseWriter, _ *http.Request) {
-	t, err := template.ParseFiles(
-		"./dist/template/global/head.gohtml",
-		"./dist/template/error-404.gohtml",
-		"./dist/template/global/scripts.gohtml")
+	t, err := template.ParseFiles("./dist/template/error-404.gohtml")
 
 	if err != nil {
 		panic(err)

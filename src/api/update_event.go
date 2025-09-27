@@ -51,7 +51,12 @@ func UpdateEvent(w http.ResponseWriter, r *http.Request) {
 	}
 
 	event.Title = strings.TrimSpace(editedEvent.Title)
-	event.Summary = strings.TrimSpace(editedEvent.Summary)
+
+	event.Summary = make([]string, len(editedEvent.Summary))
+	for i := range editedEvent.Summary {
+		event.Summary[i] = strings.TrimSpace(editedEvent.Summary[i])
+	}
+
 	event.Tags = make([]string, len(editedEvent.Tags))
 	for i := range editedEvent.Tags {
 		event.Tags[i] = strings.TrimSpace(editedEvent.Tags[i])

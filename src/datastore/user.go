@@ -35,6 +35,15 @@ func GetUserByEmail(email string) (structs.User, error) {
 	return user, nil
 }
 
+func GetUserByID(id bson.ObjectID) (structs.User, error) {
+	var user structs.User
+	err := GetConn().Database("PhotoNotes").Collection("users").FindOne(nil, map[string]bson.ObjectID{"_id": id}).Decode(&user)
+	if err != nil {
+		return structs.User{}, errors.New("user not found")
+	}
+	return user, nil
+}
+
 func AddUser(user structs.User) error {
 	if user.Password == "" || user.Email == "" {
 		return errors.New("missing fields")

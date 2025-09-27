@@ -37,7 +37,7 @@
                          data-id="{{.ID}}"
                          data-tags="{{.JoinedTags}}"
                          data-title="{{.Title}}"
-                         data-summary="{{.Summary}}"
+                         data-summary="{{.JoinedSummary}}"
                          data-type="{{.Type}}"
                          data-date="{{.Date}}">
                     <!-- view mode -->
@@ -54,18 +54,31 @@
                             </div>
                         </div>
 
-                        <div class="mt-4">
-                            <p class="text-gray-300 leading-relaxed display-summary">{{.Summary}}</p>
-                        </div>
+                        <!-- summary bullets -->
+                        {{if .Summary}}
+                            <div class="mt-4">
+                                <h3 class="text-sm text-purple-300 font-medium">Summary</h3>
+                                <ul class="list-inside list-disc mt-2 text-gray-300 display-summary">
+                                    {{range .Summary}}
+                                        <li class="mt-1">{{.}}</li>
+                                    {{end}}
+                                </ul>
+                            </div>
+                        {{end}}
 
                         {{if .Actions}}
                             <div class="mt-4">
                                 <h3 class="text-sm text-purple-300 font-medium">Actions</h3>
                                 <ul class="list-inside list-disc mt-2 text-gray-300">
-                                    {{range .Actions}}<li class="mt-1">{{.}}</li>{{end}}
+                                    {{range .Actions}}
+                                        <li class="mt-1">
+                                            Added Calendar event for {{.Title}} from {{.StartFormatted}} to {{.EndFormatted}}
+                                        </li>
+                                    {{end}}
                                 </ul>
                             </div>
                         {{end}}
+
 
                         <!-- timestamp bottom left, tags bottom right -->
                         <div class="mt-4 flex justify-between items-center">
@@ -80,7 +93,6 @@
 
                     <!-- edit mode -->
                     <div class="edit-mode hidden mt-4 edit-area">
-                        <!-- Type (read-only) -->
                         <label class="block text-sm text-gray-300">Type</label>
                         <input class="mt-1 w-full px-3 py-2 rounded bg-[#241026] border border-black/20 text-gray-400 cursor-not-allowed"
                                value="{{.Type}}" readonly>
@@ -88,8 +100,8 @@
                         <label class="block text-sm text-gray-300 mt-3">Title</label>
                         <input class="edit-title mt-1 w-full px-3 py-2 rounded bg-[#241026] border border-black/20" value="{{.Title}}">
 
-                        <label class="block text-sm text-gray-300 mt-3">Summary</label>
-                        <textarea class="edit-summary mt-1 w-full px-3 py-2 rounded bg-[#241026] border border-black/20">{{.Summary}}</textarea>
+                        <label class="block text-sm text-gray-300 mt-3">Summary (one per line)</label>
+                        <textarea class="edit-summary mt-1 w-full px-3 py-2 rounded bg-[#241026] border border-black/20">{{.JoinedSummary}}</textarea>
 
                         <label class="block text-sm text-gray-300 mt-3">Tags (comma separated)</label>
                         <input class="edit-tags mt-1 w-full px-3 py-2 rounded bg-[#241026] border border-black/20" value="{{.JoinedTags}}">
@@ -156,10 +168,18 @@
 
                 card.dataset.title = t;
                 card.dataset.summary = s;
-                card.dataset.tags = tags;
 
                 card.querySelector('.display-title').textContent = t;
-                card.querySelector('.display-summary').textContent = s;
+
+                const ul = card.querySelector('.display-summary');
+                ul.innerHTML = '';
+                s.split('\n').map(x => x.trim()).filter(Boolean).forEach(line => {
+                    const li = document.createElement('li');
+                    li.textContent = line;
+                    ul.appendChild(li);
+                });
+
+                card.dataset.tags = tags;
             }
             edit.classList.add('hidden');
             view.classList.remove('hidden');
@@ -168,8 +188,10 @@
         async function saveEdit(card) {
             const id = extractId(card.dataset.id);
             const title = card.querySelector('.edit-title').value;
-            const summary = card.querySelector('.edit-summary').value;
-            const tags = card.querySelector('.edit-tags').value.split(',').map(s => s.trim()).filter(Boolean);
+            const summary = card.querySelector('.edit-summary').value
+                .split('\n').map(s => s.trim()).filter(Boolean);
+            const tags = card.querySelector('.edit-tags').value
+                .split(',').map(s => s.trim()).filter(Boolean);
 
             try {
                 await api(`/api/update-event/${id}`, {
@@ -183,47 +205,64 @@
 
         async function addEvent() {
             const container = document.getElementById('eventsList');
+
+            // Prevent more than one unsaved box
+            if (document.querySelector('.event-card.new-event')) {
+                return; // do nothing if one already exists
+            }
+
             const newCard = document.createElement('article');
-            newCard.className = "event-card bg-black/25 backdrop-blur-md rounded-xl p-6 shadow-lg border border-black/30";
+            newCard.className = "event-card new-event bg-black/25 backdrop-blur-md rounded-xl p-6 shadow-lg border border-black/30";
             newCard.innerHTML = `
-            <div class="edit-mode edit-area">
-                <label class="block text-sm text-gray-300">Type</label>
-                <input class="mt-1 w-full px-3 py-2 rounded bg-[#241026] border border-black/20" value="Task" readonly>
-                <label class="block text-sm text-gray-300 mt-3">Title</label>
-                <input class="edit-title mt-1 w-full px-3 py-2 rounded bg-[#241026] border border-black/20">
-                <label class="block text-sm text-gray-300 mt-3">Summary</label>
-                <textarea class="edit-summary mt-1 w-full px-3 py-2 rounded bg-[#241026] border border-black/20"></textarea>
-                <label class="block text-sm text-gray-300 mt-3">Tags (comma separated)</label>
-                <input class="edit-tags mt-1 w-full px-3 py-2 rounded bg-[#241026] border border-black/20">
-                <div class="mt-3 flex gap-2">
-                    <button class="btn-save px-3 py-2 bg-green-600 rounded hover:bg-green-700">Save</button>
-                    <button class="btn-cancel px-3 py-2 bg-gray-600 rounded hover:bg-gray-700">Cancel</button>
-                </div>
+        <div class="edit-mode edit-area">
+            <label class="block text-sm text-gray-300">Type</label>
+            <input class="mt-1 w-full px-3 py-2 rounded bg-[#241026] border border-black/20" value="Task" readonly>
+            <label class="block text-sm text-gray-300 mt-3">Title</label>
+            <input class="edit-title mt-1 w-full px-3 py-2 rounded bg-[#241026] border border-black/20">
+            <label class="block text-sm text-gray-300 mt-3">Summary (one per line)</label>
+            <textarea class="edit-summary mt-1 w-full px-3 py-2 rounded bg-[#241026] border border-black/20"></textarea>
+            <label class="block text-sm text-gray-300 mt-3">Tags (comma separated)</label>
+            <input class="edit-tags mt-1 w-full px-3 py-2 rounded bg-[#241026] border border-black/20">
+            <div class="mt-3 flex gap-2">
+                <button class="btn-save px-3 py-2 bg-green-600 rounded hover:bg-green-700">Save</button>
+                <button class="btn-cancel px-3 py-2 bg-gray-600 rounded hover:bg-gray-700">Cancel</button>
             </div>
-        `;
+        </div>
+    `;
             container.prepend(newCard);
 
             newCard.querySelector('.btn-save').onclick = async () => {
                 const title = newCard.querySelector('.edit-title').value;
-                const summary = newCard.querySelector('.edit-summary').value;
-                const tags = newCard.querySelector('.edit-tags').value.split(',').map(s => s.trim()).filter(Boolean);
+                const summary = newCard.querySelector('.edit-summary').value
+                    .split('\n').map(s => s.trim()).filter(Boolean);
+                const tags = newCard.querySelector('.edit-tags').value
+                    .split(',').map(s => s.trim()).filter(Boolean);
+
                 try {
-                    await api('/api/add-event', {
+                    await api('/api/add-task', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ title, summary, tags })
                     });
                     location.reload();
-                } catch { alert('Failed to add event'); }
+                } catch {
+                    alert('Failed to add event');
+                }
             };
+
             newCard.querySelector('.btn-cancel').onclick = () => newCard.remove();
         }
+
 
         async function logout() {
             try {
                 await api('/api/logout', { method: 'POST' });
                 window.location.href = '/login';
             } catch { alert('Logout failed'); }
+        }
+
+        function extractId(id) {
+            return id; // adjust if you prefix IDs differently
         }
     </script>
     </body>
