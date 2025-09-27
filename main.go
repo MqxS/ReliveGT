@@ -39,11 +39,9 @@ func main() {
 
 	authenticatedAPIRoute := apiRoute.NewRoute().Subrouter()
 	authenticatedAPIRoute.Use(middleware.Authenticated)
-	authenticatedAPIRoute.HandleFunc("/get-events", api.GetEvents)
-	authenticatedAPIRoute.HandleFunc("/add-event", api.AddEvent)
-	authenticatedAPIRoute.HandleFunc("/get-event-data/{id}", api.GetEventData)
-	authenticatedAPIRoute.HandleFunc("/update-event/{id}", api.UpdateEvent)
-	authenticatedAPIRoute.HandleFunc("/remove-event/{id}", api.RemoveEvent)
+	authenticatedAPIRoute.HandleFunc("/add-event", api.AddEvent).Methods("POST")
+	authenticatedAPIRoute.HandleFunc("/update-event/{id}", api.UpdateEvent).Methods("POST")
+	authenticatedAPIRoute.HandleFunc("/remove-event/{id}", api.RemoveEvent).Methods("DELETE")
 	authenticatedAPIRoute.HandleFunc("/logout", api.Logout)
 
 	router.PathPrefix("/").Handler(http.FileServer(http.Dir("./dist/static/")))
