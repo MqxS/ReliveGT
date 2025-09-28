@@ -22,7 +22,7 @@ func Logger(h http.Handler) http.Handler {
 		h.ServeHTTP(rec, r)
 		if rec.status != http.StatusOK {
 
-			log.Debug().Msgf("[HTTP %d] %s %s (RemoteAddr=%s, UA=%s)",
+			log.Warn().Msgf("[HTTP %d] %s %s (RemoteAddr=%s, UA=%s)",
 				rec.status,
 				r.Method,
 				r.URL.Path,

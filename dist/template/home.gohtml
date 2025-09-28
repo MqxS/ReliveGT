@@ -16,17 +16,30 @@
 
         <!-- header -->
         <div class="flex items-center justify-between mb-6">
-            <h1 class="text-2xl font-semibold bg-black/30 px-6 py-4 rounded-2xl shadow-lg">Events</h1>
+            <h1 class="text-2xl font-semibold bg-black/30 px-6 py-4 rounded-2xl shadow-lg">
+                Events
+            </h1>
+
+            <!-- right side controls -->
             <div class="flex items-center gap-3">
                 <input id="searchBar" oninput="searchTags()" type="text"
                        placeholder="Search tags..."
-                       class="px-4 py-2 rounded-lg bg-black/30 border border-black/40 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+                       class="px-4 py-2 rounded-xl bg-black/30 border border-black/40 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+
                 <button id="addBtn" onclick="addEvent()"
-                        class="ml-3 inline-flex items-center gap-2 bg-[#2f1a36] hover:bg-[#3f2149] px-4 py-2 rounded-full shadow-md text-white">
+                        class="inline-flex items-center gap-2 bg-purple-700 hover:bg-purple-800 px-4 py-2 rounded-xl shadow text-white">
                     ➕ Add
                 </button>
+
+                <button id="copyCalendarBtn"
+                        class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-xl shadow text-white">
+                    📅 Copy Link
+                </button>
+
                 <button id="logoutBtn" onclick="logout()"
-                        class="ml-2 px-3 py-2 bg-red-600 hover:bg-red-700 rounded-lg shadow text-white">Logout</button>
+                        class="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 px-4 py-2 rounded-xl shadow text-white">
+                    🚪 Logout
+                </button>
             </div>
         </div>
 
@@ -129,6 +142,17 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('copyCalendarBtn').addEventListener('click', () => {
+                const userId = "{{.UserID}}";
+                const url = `${window.location.origin}/api/calender/${userId}`;
+
+                navigator.clipboard.writeText(url).then(() => {
+                    alert("Calendar link copied!");
+                }).catch(err => {
+                    console.error("Failed to copy calendar link", err);
+                });
+            });
+
             document.querySelectorAll('.event-card').forEach(card => {
                 const editBtn = card.querySelector('.btn-edit');
                 const delBtn = card.querySelector('.btn-delete');
@@ -139,7 +163,7 @@
                 editBtn?.addEventListener('click', e => { e.stopPropagation(); enterEditMode(card); });
                 delBtn?.addEventListener('click', async e => {
                     e.stopPropagation();
-                    const id = extractId(card.dataset.id);
+                    const id = card.dataset.id;
                     if (!confirm('Delete this event?')) return;
                     try {
                         await api(`/api/remove-event/${id}`, { method: 'DELETE' });
@@ -193,7 +217,7 @@
         }
 
         async function saveEdit(card) {
-            const id = extractId(card.dataset.id);
+            const id = card.dataset.id;
             const title = card.querySelector('.edit-title').value;
             const summary = card.querySelector('.edit-summary').value
                 .split('\n').map(s => s.trim()).filter(Boolean);

@@ -8,7 +8,7 @@ import (
 )
 
 // doesEventIDExist TODO: Do I need to add contexts here to timeout and not hang?
-func doesUserIDExist(id bson.ObjectID) (bool, error) {
+func DoesUserIDExist(id bson.ObjectID) (bool, error) {
 	count, err := GetConn().Database("PhotoNotes").
 		Collection("users").CountDocuments(nil, map[string]bson.ObjectID{"_id": id})
 	if err != nil {

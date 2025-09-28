@@ -57,14 +57,15 @@ func GetEventByID(id bson.ObjectID) (structs.Event, error) {
 	return event, nil
 }
 
-func GetEvents() ([]structs.Event, error) {
-	cursor, err := GetConn().Database("PhotoNotes").Collection("events").Find(nil, map[string]interface{}{})
+func GetEventsForUser(owner bson.ObjectID) ([]structs.Event, error) {
+	cursor, err := GetConn().Database("PhotoNotes").Collection("events").Find(nil, map[string]bson.ObjectID{"owner": owner})
 	if err != nil {
-		return []structs.Event{}, err
+		return nil, err
 	}
 	var events []structs.Event
-	if err = cursor.All(nil, &events); err != nil {
-		return []structs.Event{}, err
+	err = cursor.All(nil, &events)
+	if err != nil {
+		return nil, err
 	}
 
 	slices.Reverse(events)

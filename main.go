@@ -39,6 +39,7 @@ func main() {
 	apiRoute.HandleFunc("/register", api.Register).Methods("POST")
 	apiRoute.HandleFunc("/device-upload/{id}", api.DeviceUpload).Methods("POST")
 	apiRoute.HandleFunc("/add-event/{id}", api.AddEvent)
+	apiRoute.HandleFunc("/calender/{id}", api.GetCalender)
 
 	authenticatedAPIRoute := apiRoute.NewRoute().Subrouter()
 	authenticatedAPIRoute.Use(middleware.Authenticated)
