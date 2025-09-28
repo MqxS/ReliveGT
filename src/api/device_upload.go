@@ -49,7 +49,7 @@ func DeviceUpload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	saveDir := "C:\\Users\\Max\\GolandProjects\\PhotoNotes\\uploads"
+	saveDir := "uploads"
 	err = os.MkdirAll(saveDir, os.ModePerm)
 	if err != nil {
 		http.Error(w, "Could not create upload directory", http.StatusInternalServerError)
@@ -87,14 +87,12 @@ func DeviceUpload(w http.ResponseWriter, r *http.Request) {
 	}
 
 	cmd := exec.Command(
-		"python",
+		"aivenv/bin/python3",
 		"ai.py",
 		savePath,
 		user.ID.Hex(),
 		"--delete",
 	)
-
-	cmd.Dir = "C:\\Users\\Max\\PycharmProjects\\hackgt-ai-agent"
 
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr

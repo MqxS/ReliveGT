@@ -1,0 +1,20 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="go build PhotoNotes" type="GoApplicationRunConfiguration" factoryName="Go Application" nameIsGenerated="true">
+    <module name="PhotoNotes" />
+    <working_directory value="$PROJECT_DIR$" />
+    <parameters value="-o relive" />
+    <envs>
+      <env name="GOOS" value="linux" />
+      <env name="GOARCH" value="amd64" />
+    </envs>
+    <kind value="PACKAGE" />
+    <package value="PhotoNotes" />
+    <directory value="$PROJECT_DIR$" />
+    <filePath value="$PROJECT_DIR$/main.go" />
+    <option name="run" value="false" />
+    <method v="2">
+      <option name="GoBeforeRunTask" command="get -u" />
+      <option name="GoBeforeRunTask" command="mod tidy" />
+    </method>
+  </configuration>
+</component>
