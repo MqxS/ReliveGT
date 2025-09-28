@@ -4,6 +4,7 @@ import (
 	"PhotoNotes/src/structs"
 	"errors"
 	"math/rand"
+	"slices"
 	"time"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
@@ -65,6 +66,8 @@ func GetEvents() ([]structs.Event, error) {
 	if err = cursor.All(nil, &events); err != nil {
 		return []structs.Event{}, err
 	}
+
+	slices.Reverse(events)
 	return events, nil
 }
 

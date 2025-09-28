@@ -25,6 +25,7 @@ func main() {
 	defer datastore.Disconnect()
 
 	router := mux.NewRouter().StrictSlash(true)
+	router.Use(middleware.Logger)
 	router.HandleFunc("/login", render.Login)
 	router.HandleFunc("/register", render.Register)
 	router.NotFoundHandler = http.HandlerFunc(render.Error404)
